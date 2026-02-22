@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>День української мови</title>
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    margin-top: 40px;
+    background: linear-gradient(to right, #0057b7, #ffd700);
+    color: white;
+}
+h1 { font-size: 28px; }
+#letter { font-size: 60px; margin: 20px; }
+#timer, #message { font-size: 20px; margin: 10px; }
+input { padding: 8px; font-size: 16px; width: 200px; margin: 3px; }
+button {
+    padding: 10px 20px;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin: 5px;
+}
+#scoreboard { 
+    margin-top: 20px; 
+    display: none; 
+    background: rgba(0,0,0,0.5);
+    padding: 10px;
+    border-radius: 8px;
+}
+table { margin: 0 auto; border-collapse: collapse; }
+td, th { border: 1px solid white; padding: 5px 10px; }
+</style>
+</head>
+<body>
+
+<h1>День української мови 🇺🇦</h1>
+
+<div id="setup">
+    <input id="player1" type="text" placeholder="Ім'я гравця 1" />
+    <input id="player2" type="text" placeholder="Ім'я гравця 2" />
+    <button onclick="startGame()">Почати гру</button>
+</div>
+
+<div id="game" style="display:none;">
+    <div id="letter">?</div>
+    <div id="timer">Час: 30</div>
+
+    <input id="adjective" type="text" placeholder="Прикметник" />
+    <input id="noun" type="text" placeholder="Іменник" />
+    <input id="verb" type="text" placeholder="Дієслово" />
+    <br>
+    <button onclick="submitAnswer()">Я готовий</button>
+    <div id="message"></div>
+</div>
+
+<div id="scoreboard"></div>
+
+<script>
+const letters = "АБВГДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЮЯ";
+let timeLeft = 30;
+let timer;
+let playersReady = 0;
+let totalPlayers = 2; // кількість гравців
+let players = {}; // {ім'я: {score:0, words: []}}
+let currentLetter = "";
+
+function startGame() {
+    // отримуємо імена гравців
+    let p1 = document.getElementById("player1").value.trim();
+    let p2 = document.getElementById("player2").value.trim();
+    if(p1 === "" || p2 === "") {
+        alert("Будь ласка, введіть імена обох гравців!");
+        return;
+    }
+    players = {};
+    players[p1] = {score:0, words:[]};
+    players[p2] = {score:0, words:[]};
+
+    document.getElementById("setup").style.display = "none";
+    document.getElementById("game").style.display = "block";
+    startRound();
+}
+
+function startRound() {
+    currentLetter = letters[Math.floor(Math.random() * letters.length)];
+    document.getElementById("letter").innerText = currentLetter;
+    timeLeft = 30;
+    playersReady = 0;
+    document.getElementById("adjective").value = "";
+    document.getElementById("noun").value = "";
+    document.getElementById("verb").value = "";
+    document.getElementById("message").innerText = "Введіть слова на букву " + currentLetter;
+
+    clearInterval(timer);
+    timer = setInterval(function() {
+        timeLeft--;
+        document.getElementById("timer").innerText = "Час: " + timeLeft;
+        if(timeLeft <= 0){
+            endRound();
+        }
+    }, 1000);
+}
+
+function submitAnswer() {
+    let adj = document.getElementById("adjective").value.trim();
+    let noun = document.getElementById("noun").value.trim();
+    let verb = document.getElementById("verb").value.trim();
+    if(adj === ""  noun === ""  verb === "") {
+        document.getElementById("message").innerText = "Будь ласка, введіть усі три слова!";
+        return;
+    }
+
+    // визначимо, хто зараз грає
+    let playerNames = Object.keys(players);
+    let playerName = playerNames[playersReady];
+
+    let roundScore = 0;
+    if(adj[0].toUpperCase() === currentLetter) roundScore++;
+    if(noun[0].toUpperCase() === currentLetter) roundScore++;
+    if(verb[0].toUpperCase() === currentLetter) roundScore++;
+
+    players[playerName].score += roundScore;
+    players[playerName].words = [adj, noun, verb];
+
+    playersReady++;
+    document.getElementById("message").innerText = playerName + " готовий! Балів за раунд: " + roundScore;
+
+    document.getElementById("adjective").value = "";
+    document.getElementById("noun").value = "";
+    document.getElementById("verb").value = "";
+if(playersReady >= totalPlayers){
+        endRound();
+    }
+}
+
+function endRound() {
+    clearInterval(timer);
+    document.getElementById("message").innerText = "Раунд завершено!";
+    
+    // Показати таблицю на 5 секунд
+    let html = "<h2>Таблиця балів</h2>";
+    html += "<table><tr><th>Гравець</th><th>Прикметник</th><th>Іменник</th><th>Дієслово</th><th>Бали</th></tr>";
+    for(let p in players){
+        let w = players[p].words;
+        html += <tr><td>${p}</td><td>${w[0]}</td><td>${w[1]}</td><td>${w[2]}</td><td>${players[p].score}</td></tr>;
+    }
+    html += "</table>";
+    let scoreboard = document.getElementById("scoreboard");
+    scoreboard.innerHTML = html;
+    scoreboard.style.display = "block";
+
+    setTimeout(function(){
+        scoreboard.style.display = "none";
+        startRound();
+    }, 5000);
+}
+</script>
+
+</body>
+</html>
